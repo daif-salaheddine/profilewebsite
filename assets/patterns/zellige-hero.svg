@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <defs>
+    <pattern id="zellige" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+      <!-- 8-pointed star at center (40,40) -->
+      <polygon points="40,18 44.5,35.5 62,31 49,44 62,57 44.5,52.5 40,70 35.5,52.5 18,57 31,44 18,31 35.5,35.5"
+               fill="none" stroke="#C9962A" stroke-width="1" opacity="0.6"/>
+      <!-- Inner diamond -->
+      <polygon points="40,30 50,40 40,50 30,40"
+               fill="none" stroke="#1A6B6B" stroke-width="1" opacity="0.5"/>
+      <!-- Corner quarter-stars -->
+      <polygon points="0,0 5,13 18,8 13,21 26,16 13,5 8,18 21,13 16,0"
+               fill="none" stroke="#C9962A" stroke-width="0.8" opacity="0.4"/>
+      <polygon points="80,0 75,13 62,8 67,21 54,16 67,5 72,18 59,13 64,0"
+               fill="none" stroke="#C9962A" stroke-width="0.8" opacity="0.4"/>
+      <polygon points="0,80 5,67 18,72 13,59 26,64 13,75 8,62 21,67 16,80"
+               fill="none" stroke="#C9962A" stroke-width="0.8" opacity="0.4"/>
+      <polygon points="80,80 75,67 62,72 67,59 54,64 67,75 72,62 59,67 64,80"
+               fill="none" stroke="#C9962A" stroke-width="0.8" opacity="0.4"/>
+      <!-- Connecting lines -->
+      <line x1="40" y1="0" x2="40" y2="18" stroke="#C1440E" stroke-width="0.5" opacity="0.3"/>
+      <line x1="40" y1="62" x2="40" y2="80" stroke="#C1440E" stroke-width="0.5" opacity="0.3"/>
+      <line x1="0" y1="40" x2="18" y2="40" stroke="#C1440E" stroke-width="0.5" opacity="0.3"/>
+      <line x1="62" y1="40" x2="80" y2="40" stroke="#C1440E" stroke-width="0.5" opacity="0.3"/>
+    </pattern>
+  </defs>
+  <rect width="80" height="80" fill="url(#zellige)"/>
+</svg>

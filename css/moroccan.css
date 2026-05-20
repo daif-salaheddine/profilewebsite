@@ -1,0 +1,248 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   moroccan.css — Moroccan-inspired design tokens and pattern utilities
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Palette */
+  --clr-terracotta:    #C1440E;
+  --clr-terracotta-lt: #D9622B;
+  --clr-terracotta-dk: #9A3509;
+  --clr-teal:          #1A6B6B;
+  --clr-teal-lt:       #2A8F8F;
+  --clr-teal-dk:       #124E4E;
+  --clr-gold:          #C9962A;
+  --clr-gold-lt:       #E0B84A;
+  --clr-gold-dk:       #A07820;
+
+  /* Neutrals */
+  --clr-ivory:         #F5F0E8;
+  --clr-sand:          #EDE5D5;
+  --clr-sand-dk:       #DDD0B8;
+  --clr-ink:           #1C1C1E;
+  --clr-ink-lt:        #3D3D3F;
+  --clr-muted:         #6B6B6E;
+  --clr-border:        #D4C9B5;
+  --clr-border-lt:     #E8E0D0;
+
+  /* Backgrounds */
+  --bg-dark:           #1C1C1E;
+  --bg-dark-teal:      #0F2424;
+  --bg-ivory:          #F5F0E8;
+  --bg-sand:           #EDE5D5;
+  --bg-white:          #FDFAF5;
+
+  /* Typography */
+  --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Spacing */
+  --space-xs:  0.375rem;
+  --space-sm:  0.75rem;
+  --space-md:  1.5rem;
+  --space-lg:  3rem;
+  --space-xl:  6rem;
+  --space-2xl: 10rem;
+
+  /* Layout */
+  --container: 1200px;
+  --container-narrow: 760px;
+  --nav-height: 68px;
+
+  /* Transitions */
+  --ease-fast:   150ms ease;
+  --ease-base:   300ms ease;
+  --ease-slow:   500ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Radii */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   16px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm:  0 1px 4px rgba(0,0,0,0.08);
+  --shadow-md:  0 4px 16px rgba(0,0,0,0.10);
+  --shadow-lg:  0 12px 40px rgba(0,0,0,0.14);
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.07);
+}
+
+/* ── Card accent colours ─────────────────────────────────────────────────── */
+[data-accent="teal"]       { --card-accent: var(--clr-teal); }
+[data-accent="terracotta"] { --card-accent: var(--clr-terracotta); }
+[data-accent="gold"]       { --card-accent: var(--clr-gold); }
+
+/* ── Section divider ─────────────────────────────────────────────────────── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.divider__line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--clr-border), transparent);
+}
+
+.divider__star {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.section-divider--light .divider__line {
+  background: linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent);
+}
+.section-divider--light .divider__star {
+  filter: brightness(0) invert(1);
+  opacity: 0.4;
+}
+
+/* ── Moroccan geometric button ───────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.8rem 2rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: background var(--ease-fast), transform var(--ease-fast), box-shadow var(--ease-fast);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  min-height: 44px;
+}
+
+.btn--primary {
+  background: var(--clr-terracotta);
+  color: #fff;
+}
+.btn--primary:hover,
+.btn--primary:focus-visible {
+  background: var(--clr-terracotta-lt);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--clr-gold);
+  border: 1.5px solid var(--clr-gold);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.btn--outline:hover,
+.btn--outline:focus-visible {
+  background: rgba(201,150,42,0.1);
+  transform: translateY(-2px);
+}
+
+.btn--outline-light {
+  background: transparent;
+  color: rgba(255,255,255,0.8);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.btn--outline-light:hover,
+.btn--outline-light:focus-visible {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.6);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ── Tag pill ────────────────────────────────────────────────────────────── */
+.tag {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--clr-sand-dk);
+  color: var(--clr-ink-lt);
+  white-space: nowrap;
+}
+
+.tag--teal       { background: rgba(26,107,107,0.12); color: var(--clr-teal); }
+.tag--terracotta { background: rgba(193,68,14,0.10);  color: var(--clr-terracotta-dk); }
+.tag--gold       { background: rgba(201,150,42,0.12); color: var(--clr-gold-dk); }
+
+/* ── Section label ───────────────────────────────────────────────────────── */
+.section__eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--clr-terracotta);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.section__heading {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--clr-ink);
+  margin: 0 0 var(--space-md);
+}
+
+.section__heading--light {
+  color: #fff;
+}
+
+/* ── Highlight chip ──────────────────────────────────────────────────────── */
+.highlight-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  background: var(--bg-white);
+  border: 1px solid var(--clr-border-lt);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--clr-ink-lt);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--ease-fast), box-shadow var(--ease-fast);
+}
+.highlight-chip:hover {
+  border-color: var(--clr-gold);
+  box-shadow: var(--shadow-md);
+}
+.highlight-chip__icon {
+  font-size: 1.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ── Focus ring ──────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--clr-gold);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

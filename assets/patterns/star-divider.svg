@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <!-- 8-pointed star (khatam) -->
+  <polygon points="30,4 34,22 52,18 38,30 52,42 34,38 30,56 26,38 8,42 22,30 8,18 26,22"
+           fill="#C9962A"/>
+  <!-- Inner square rotated 45deg -->
+  <polygon points="30,18 42,30 30,42 18,30"
+           fill="#F5F0E8" opacity="0.9"/>
+  <!-- Center dot -->
+  <circle cx="30" cy="30" r="4" fill="#C9962A"/>
+  <!-- Small diamonds at cardinal points of inner square -->
+  <polygon points="30,22 33,26 30,30 27,26" fill="#C9962A" opacity="0.7"/>
+  <polygon points="38,30 34,33 30,30 34,27" fill="#C9962A" opacity="0.7"/>
+  <polygon points="30,38 27,34 30,30 33,34" fill="#C9962A" opacity="0.7"/>
+  <polygon points="22,30 26,27 30,30 26,33" fill="#C9962A" opacity="0.7"/>
+</svg>

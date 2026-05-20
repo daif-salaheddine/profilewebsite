@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="config.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --clr-terracotta: #C1440E;
+      --clr-teal:       #1A6B6B;
+      --clr-gold:       #C9962A;
+      --clr-ink:        #1C1C1E;
+      --clr-ink-lt:     #3D3D3F;
+      --clr-muted:      #6B6B6E;
+      --clr-border:     #E2E2E5;
+      --bg-page:        #F4F4F6;
+      --bg-panel:       #FFFFFF;
+      --bg-sidebar:     #1C1C1E;
+      --font:           'Inter', system-ui, sans-serif;
+      --font-heading:   'Playfair Display', Georgia, serif;
+      --radius:         8px;
+      --shadow:         0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: var(--font);
+      font-size: 14px;
+      background: var(--bg-page);
+      color: var(--clr-ink);
+      min-height: 100vh;
+    }
+
+    /* ── Password gate ─────────────────────────────────────────── */
+    #password-gate {
+      position: fixed; inset: 0;
+      background: var(--bg-sidebar);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+    }
+    .gate-box {
+      background: #2a2a2c;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 360px;
+      text-align: center;
+    }
+    .gate-box__logo {
+      font-family: var(--font-heading);
+      font-size: 2rem;
+      color: var(--clr-gold);
+      margin-bottom: 0.25rem;
+    }
+    .gate-box__subtitle {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.8rem;
+      margin-bottom: 2rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .gate-input {
+      width: 100%; padding: 0.75rem 1rem;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius);
+      color: #fff; font-size: 1rem; font-family: var(--font);
+      margin-bottom: 1rem; text-align: center; letter-spacing: 0.1em;
+    }
+    .gate-input:focus { outline: none; border-color: var(--clr-gold); }
+    .gate-btn {
+      width: 100%; padding: 0.8rem;
+      background: var(--clr-terracotta); color: #fff;
+      border: none; border-radius: var(--radius);
+      font-family: var(--font); font-size: 0.875rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .gate-btn:hover { background: #D9622B; }
+    #password-error {
+      color: #f87171; font-size: 0.8rem; margin-top: 0.75rem; display: none;
+    }
+
+    /* ── Admin panel shell ─────────────────────────────────────── */
+    #admin-panel {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-sidebar);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.5rem; height: 56px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .topbar__brand {
+      font-family: var(--font-heading);
+      font-size: 1.1rem; color: var(--clr-gold);
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .topbar__badge {
+      font-family: var(--font);
+      font-size: 0.65rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: rgba(201,150,42,0.18); color: var(--clr-gold);
+      padding: 0.2rem 0.6rem; border-radius: 999px;
+    }
+    .topbar__actions { display: flex; gap: 0.5rem; }
+    .topbar-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-family: var(--font); font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 0.45rem 1rem; border-radius: 6px; border: none; cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      min-height: 36px;
+    }
+    .topbar-btn:hover { transform: translateY(-1px); }
+    .topbar-btn--preview { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.8); }
+    .topbar-btn--preview:hover { background: rgba(255,255,255,0.14); }
+    .topbar-btn--export { background: var(--clr-terracotta); color: #fff; }
+    .topbar-btn--export:hover { background: #D9622B; }
+
+    /* Main layout */
+    .admin-body {
+      display: flex; flex: 1;
+    }
+
+    /* Sidebar tabs */
+    .sidebar {
+      width: 200px; flex-shrink: 0;
+      background: #26262a;
+      padding: 1rem 0;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      position: sticky; top: 56px; height: calc(100vh - 56px);
+      overflow-y: auto;
+    }
+    .sidebar__section {
+      font-size: 0.65rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      padding: 1rem 1.25rem 0.4rem;
+    }
+    .tab-btn {
+      display: flex; align-items: center; gap: 0.6rem;
+      width: 100%; padding: 0.65rem 1.25rem;
+      background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,0.55); font-family: var(--font);
+      font-size: 0.85rem; font-weight: 500; text-align: left;
+      transition: color 0.15s, background 0.15s;
+      border-radius: 0;
+    }
+    .tab-btn:hover { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.05); }
+    .tab-btn--active { color: var(--clr-gold); background: rgba(201,150,42,0.1); border-right: 2px solid var(--clr-gold); }
+    .tab-btn__icon { font-size: 1rem; line-height: 1; }
+
+    /* Content area */
+    .content-area {
+      flex: 1; padding: 2rem;
+      max-width: 860px;
+      overflow-y: auto;
+    }
+
+    /* Tab panels */
+    .tab-panel { display: none; }
+    .tab-panel--active { display: block; }
+
+    /* ── Form elements ─────────────────────────────────────────── */
+    .panel-title {
+      font-family: var(--font-heading);
+      font-size: 1.4rem; color: var(--clr-ink);
+      margin-bottom: 0.25rem;
+    }
+    .panel-desc {
+      color: var(--clr-muted); font-size: 0.85rem; margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .form-section {
+      background: var(--bg-panel);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .form-section__title {
+      font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--clr-terracotta);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .form-section__title::after {
+      content: ''; flex: 1; height: 1px; background: var(--clr-border);
+    }
+
+    .form-row {
+      display: grid; gap: 0.75rem;
+      grid-template-columns: 1fr;
+      margin-bottom: 0.75rem;
+    }
+    .form-row--2 { grid-template-columns: 1fr 1fr; }
+    .form-row--3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .field-label {
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--clr-muted);
+    }
+    .admin-input, .admin-textarea, .admin-select {
+      font-family: var(--font); font-size: 0.875rem;
+      color: var(--clr-ink);
+      background: #FAFAFA;
+      border: 1px solid var(--clr-border);
+      border-radius: 6px; padding: 0.55rem 0.75rem;
+      transition: border-color 0.15s;
+      width: 100%;
+      min-height: 36px;
+    }
+    .admin-input:focus, .admin-textarea:focus, .admin-select:focus {
+      outline: none; border-color: var(--clr-teal);
+      background: #fff;
+    }
+    .admin-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+    .admin-input--sm { width: auto; }
+
+    /* Dynamic list rows */
+    .list-row {
+      display: flex; align-items: center; gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .list-row--vertical { flex-direction: column; align-items: stretch; }
+    .list-row__header {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .list-row__label {
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--clr-muted);
+    }
+
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; flex-shrink: 0;
+      background: #F0F0F2; border: 1px solid var(--clr-border);
+      border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+      color: var(--clr-muted); transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: #E8E8EC; color: var(--clr-ink); }
+    .icon-btn--danger:hover { background: #FEE2E2; border-color: #FCA5A5; color: #DC2626; }
+
+    .add-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.5rem 1rem; background: none;
+      border: 1.5px dashed var(--clr-border);
+      border-radius: 6px; cursor: pointer;
+      font-family: var(--font); font-size: 0.8rem; font-weight: 500;
+      color: var(--clr-muted); transition: border-color 0.15s, color 0.15s;
+      margin-top: 0.5rem;
+    }
+    .add-btn:hover { border-color: var(--clr-teal); color: var(--clr-teal); }
+
+    .save-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.6rem 1.4rem;
+      background: var(--clr-teal); color: #fff;
+      border: none; border-radius: 6px; cursor: pointer;
+      font-family: var(--font); font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      transition: background 0.15s; min-height: 36px;
+    }
+    .save-btn:hover { background: #2A8F8F; }
+    .save-btn--secondary {
+      background: none; color: var(--clr-muted);
+      border: 1px solid var(--clr-border);
+    }
+    .save-btn--secondary:hover { background: #F0F0F2; color: var(--clr-ink); }
+    .save-btn--danger { background: #DC2626; }
+    .save-btn--danger:hover { background: #B91C1C; }
+
+    .btn-row {
+      display: flex; gap: 0.5rem; flex-wrap: wrap;
+      margin-top: 1rem; padding-top: 1rem;
+      border-top: 1px solid var(--clr-border);
+    }
+
+    /* Experience / project rows */
+    .exp-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; padding: 0.85rem 1rem;
+      background: #FAFAFA; border: 1px solid var(--clr-border);
+      border-radius: 6px; margin-bottom: 0.5rem;
+    }
+    .exp-row__info { flex: 1; min-width: 0; }
+    .exp-row__info strong { display: block; font-weight: 600; color: var(--clr-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .exp-row__info span { font-size: 0.78rem; color: var(--clr-muted); }
+    .exp-row__actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+    .accent-dot::before { content: '● '; }
+    .accent-dot--teal       { color: #1A6B6B; }
+    .accent-dot--terracotta { color: #C1440E; }
+    .accent-dot--gold       { color: #C9962A; }
+
+    /* Image positioner */
+    .img-pos-editor {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+    .img-pos-frame {
+      width: 220px;
+      height: 275px;
+      overflow: hidden;
+      border-radius: 8px;
+      cursor: grab;
+      position: relative;
+      border: 2px solid var(--clr-border);
+      user-select: none;
+      -webkit-user-select: none;
+      flex-shrink: 0;
+      background: #f0f0f0;
+    }
+    .img-pos-frame.grabbing { cursor: grabbing; }
+    .img-pos-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+    }
+    .img-pos-side {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-top: 0.25rem;
+    }
+    .img-pos-hint {
+      font-size: 0.82rem;
+      color: var(--clr-muted);
+      line-height: 1.55;
+      max-width: 200px;
+    }
+    .img-pos-coords {
+      font-size: 0.75rem;
+      color: var(--clr-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Image section */
+    .image-upload-area {
+      border: 2px dashed var(--clr-border); border-radius: var(--radius);
+      padding: 1.5rem; text-align: center;
+      transition: border-color 0.15s;
+      cursor: pointer;
+    }
+    .image-upload-area:hover { border-color: var(--clr-teal); }
+    .image-preview-wrap { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    #image-preview {
+      width: 100px; height: 100px; object-fit: cover;
+      border-radius: 50%; border: 3px solid var(--clr-border);
+      display: none;
+    }
+
+    /* Empty state */
+    .empty-msg { color: var(--clr-muted); font-size: 0.85rem; padding: 1rem 0; }
+
+    /* ── Toast ─────────────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      background: var(--clr-ink); color: #fff;
+      padding: 0.75rem 1.25rem; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none; z-index: 9998;
+    }
+    .toast--visible { opacity: 1; transform: translateY(0); }
+    .toast--error { background: #DC2626; }
+
+    /* ── Info box ──────────────────────────────────────────────── */
+    .info-box {
+      background: rgba(26,107,107,0.08);
+      border: 1px solid rgba(26,107,107,0.2);
+      border-radius: var(--radius); padding: 0.85rem 1rem;
+      font-size: 0.82rem; color: var(--clr-teal); margin-bottom: 1.25rem;
+      line-height: 1.6;
+    }
+    .warn-box {
+      background: rgba(193,68,14,0.07);
+      border: 1px solid rgba(193,68,14,0.2);
+      border-radius: var(--radius); padding: 0.85rem 1rem;
+      font-size: 0.82rem; color: var(--clr-terracotta); margin-bottom: 1.25rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .topbar__brand .topbar__badge { display: none; }
+      .form-row--2, .form-row--3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Password gate ──────────────────────────────────────────────────── -->
+  <div id="password-gate">
+    <div class="gate-box">
+      <p class="gate-box__logo">Admin</p>
+      <p class="gate-box__subtitle">Website Control Panel</p>
+      <form id="password-form">
+        <input id="password-input" class="gate-input" type="password"
+               placeholder="Enter password" autocomplete="current-password" required>
+        <button class="gate-btn" type="submit">Enter Panel</button>
+      </form>
+      <p id="password-error">Incorrect password. Please try again.</p>
+    </div>
+  </div>
+
+  <!-- ── Admin panel ────────────────────────────────────────────────────── -->
+  <div id="admin-panel">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar__brand">
+        Admin Panel
+        <span class="topbar__badge">Local</span>
+      </div>
+      <div class="topbar__actions">
+        <button class="topbar-btn topbar-btn--preview" id="preview-site">
+          ↗ Preview Site
+        </button>
+        <button class="topbar-btn topbar-btn--export" id="export-config">
+          ↓ Export config.js
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-body">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <p class="sidebar__section">Content</p>
+        <button class="tab-btn tab-btn--active" data-tab="general">
+          <span class="tab-btn__icon">⚙</span> General
+        </button>
+        <button class="tab-btn" data-tab="about">
+          <span class="tab-btn__icon">👤</span> About
+        </button>
+        <button class="tab-btn" data-tab="experience">
+          <span class="tab-btn__icon">📋</span> Experience
+        </button>
+        <button class="tab-btn" data-tab="projects">
+          <span class="tab-btn__icon">✦</span> Projects
+        </button>
+        <button class="tab-btn" data-tab="contact">
+          <span class="tab-btn__icon">✉</span> Contact
+        </button>
+        <p class="sidebar__section">System</p>
+        <button class="tab-btn" data-tab="settings">
+          <span class="tab-btn__icon">🔒</span> Settings
+        </button>
+      </aside>
+
+      <!-- Content -->
+      <main class="content-area">
+
+        <!-- ══ TAB: GENERAL ═══════════════════════════════════════════════ -->
+        <div class="tab-panel tab-panel--active" id="tab-general">
+          <h1 class="panel-title">General</h1>
+          <p class="panel-desc">Site-wide settings, hero section, and navigation labels.</p>
+
+          <div class="form-section">
+            <p class="form-section__title">Site Identity</p>
+            <div class="form-row form-row--2">
+              <div class="field">
+                <label class="field-label" for="g-siteTitle">Site Title / Full Name</label>
+                <input class="admin-input" id="g-siteTitle" type="text" placeholder="Ibtissam Daif">
+              </div>
+              <div class="field">
+                <label class="field-label" for="g-initials">Initials (logo)</label>
+                <input class="admin-input" id="g-initials" type="text" placeholder="ID" maxlength="4">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="g-siteDesc">Meta Description</label>
+                <input class="admin-input" id="g-siteDesc" type="text" placeholder="Brief description for search engines">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <p class="form-section__title">Hero Section</p>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="g-heroName">Name (large heading)</label>
+                <input class="admin-input" id="g-heroName" type="text">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="g-heroTagline">Tagline</label>
+                <input class="admin-input" id="g-heroTagline" type="text">
+              </div>
+            </div>
+            <div class="form-row form-row--2">
+              <div class="field">
+                <label class="field-label" for="g-ctaLabel">CTA Button Label</label>
+                <input class="admin-input" id="g-ctaLabel" type="text" placeholder="Get in Touch">
+              </div>
+              <div class="field">
+                <label class="field-label" for="g-ctaHref">CTA Button Link</label>
+                <input class="admin-input" id="g-ctaHref" type="text" placeholder="index.html#contact">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="g-scrollLabel">Scroll Hint Label</label>
+                <input class="admin-input" id="g-scrollLabel" type="text" placeholder="Explore">
+              </div>
+            </div>
+            <div class="form-section__title" style="margin-top:1rem">Title Lines <small style="font-weight:400;text-transform:none;letter-spacing:0;">(stacked under name)</small></div>
+            <div id="title-lines-list"></div>
+            <button class="add-btn" id="add-title-line">+ Add line</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="save-btn" id="save-general">Save General</button>
+          </div>
+        </div>
+
+        <!-- ══ TAB: ABOUT ════════════════════════════════════════════════ -->
+        <div class="tab-panel" id="tab-about">
+          <h1 class="panel-title">About</h1>
+          <p class="panel-desc">Bio paragraphs, profile image, and highlight chips.</p>
+
+          <div class="form-section">
+            <p class="form-section__title">Profile Photo</p>
+            <div class="image-preview-wrap">
+              <img id="image-preview" src="" alt="Profile preview">
+              <div>
+                <label class="image-upload-area" for="profile-image-input" style="display:inline-block;padding:0.75rem 1.25rem;font-size:0.82rem;color:var(--clr-muted);">
+                  📷 Upload Photo (max 2 MB)
+                </label>
+                <input id="profile-image-input" type="file" accept="image/*" style="display:none">
+                <br>
+                <button class="save-btn save-btn--secondary" id="remove-image-btn" style="margin-top:0.5rem;display:none;">Remove Photo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section" id="img-pos-section" style="display:none">
+            <p class="form-section__title">Photo Position</p>
+            <div class="img-pos-editor">
+              <div class="img-pos-frame" id="img-pos-frame">
+                <img id="img-pos-img" src="" alt="" draggable="false">
+              </div>
+              <div class="img-pos-side">
+                <p class="img-pos-hint">
+                  <strong>Drag</strong> the image to choose which part is shown in the frame.
+                </p>
+                <p class="img-pos-coords" id="img-pos-coords">Position: 50% × 50%</p>
+                <button class="save-btn save-btn--secondary" id="img-pos-reset" style="font-size:0.75rem;padding:0.4rem 0.9rem;">
+                  Reset to center
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <p class="form-section__title">Bio Paragraphs</p>
+            <div id="bio-list"></div>
+            <button class="add-btn" id="add-bio-para">+ Add paragraph</button>
+          </div>
+
+          <div class="form-section">
+            <p class="form-section__title">Highlight Chips</p>
+            <div id="highlights-list"></div>
+            <button class="add-btn" id="add-highlight">+ Add highlight</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="save-btn" id="save-about">Save About</button>
+          </div>
+        </div>
+
+        <!-- ══ TAB: EXPERIENCE ═══════════════════════════════════════════ -->
+        <div class="tab-panel" id="tab-experience">
+          <h1 class="panel-title">Experience</h1>
+          <p class="panel-desc">Add, edit, or remove work history entries. Newest first.</p>
+
+          <div class="form-section">
+            <p class="form-section__title">Existing Entries</p>
+            <div id="exp-list"></div>
+          </div>
+
+          <div class="form-section" id="exp-form">
+            <p class="form-section__title" id="exp-form-title">Add New Entry</p>
+            <div class="form-row form-row--2">
+              <div class="field">
+                <label class="field-label" for="exp-role">Role / Position *</label>
+                <input class="admin-input" id="exp-role" type="text" placeholder="Affiliate Professor">
+              </div>
+              <div class="field">
+                <label class="field-label" for="exp-org">Organisation</label>
+                <input class="admin-input" id="exp-org" type="text" placeholder="UM6P">
+              </div>
+            </div>
+            <div class="form-row form-row--2">
+              <div class="field">
+                <label class="field-label" for="exp-period">Period</label>
+                <input class="admin-input" id="exp-period" type="text" placeholder="Sep 2025 – Present">
+              </div>
+              <div class="field">
+                <label class="field-label" for="exp-location">Location</label>
+                <input class="admin-input" id="exp-location" type="text" placeholder="Casablanca, Morocco">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="exp-desc">Description</label>
+                <textarea class="admin-textarea" id="exp-desc" rows="3" placeholder="What did you do in this role?"></textarea>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="exp-tags">Tags (comma-separated)</label>
+                <input class="admin-input" id="exp-tags" type="text" placeholder="Higher Education, Curriculum Design">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">Entry Photo (optional)</label>
+                <div class="image-preview-wrap" style="margin-top:0.25rem">
+                  <img id="exp-image-preview" src="" alt="" style="width:90px;height:51px;object-fit:cover;border-radius:4px;border:2px solid var(--clr-border);display:none;">
+                  <div>
+                    <label class="image-upload-area" for="exp-image-input" style="display:inline-block;padding:0.6rem 1.1rem;font-size:0.82rem;color:var(--clr-muted);">
+                      🖼 Upload Photo (max 2 MB)
+                    </label>
+                    <input id="exp-image-input" type="file" accept="image/*" style="display:none">
+                    <br>
+                    <div style="display:flex;gap:0.4rem;margin-top:0.4rem;flex-wrap:wrap;">
+                      <button class="save-btn save-btn--secondary" id="remove-exp-image-btn" style="font-size:0.75rem;display:none;">Remove Photo</button>
+                      <button class="save-btn save-btn--secondary" id="exp-pos-toggle-btn" style="font-size:0.75rem;display:none;">↕↔ Adjust Position</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="exp-pos-section" style="display:none;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--clr-border)">
+              <p class="form-section__title" style="margin-bottom:0.75rem">Adjust Photo Position</p>
+              <div class="img-pos-editor">
+                <div class="img-pos-frame" id="exp-pos-frame" style="width:100%;max-width:320px;height:180px;">
+                  <img id="exp-pos-img" src="" alt="" draggable="false">
+                </div>
+                <div class="img-pos-side">
+                  <p class="img-pos-hint">Drag the image to choose which part is visible in the 16:9 frame.</p>
+                  <p class="img-pos-coords" id="exp-pos-coords">Position: 50% × 50%</p>
+                  <button class="save-btn save-btn--secondary" id="exp-pos-reset" style="font-size:0.75rem;padding:0.4rem 0.9rem;">Reset to center</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--clr-border)">
+              <div class="field">
+                <label class="field-label">Entry Video (optional)</label>
+                <p style="font-size:0.78rem;color:var(--clr-terracotta);background:rgba(193,68,14,0.07);border:1px solid rgba(193,68,14,0.2);border-radius:6px;padding:0.6rem 0.85rem;margin:0.4rem 0 0.65rem;line-height:1.55;">
+                  Recommended: paste a <strong>YouTube or Vimeo URL</strong>. For direct file uploads, keep clips under 5 MB to avoid browser storage limits.
+                </p>
+                <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;align-items:center;">
+                  <input class="admin-input" id="exp-video-url" type="text" placeholder="Paste YouTube / Vimeo / direct video URL…" style="flex:1">
+                  <button class="save-btn save-btn--secondary" id="exp-video-set-url" style="font-size:0.75rem;white-space:nowrap;min-height:36px;">Set URL</button>
+                </div>
+                <label class="image-upload-area" for="exp-video-input" style="display:inline-block;padding:0.55rem 1rem;font-size:0.8rem;color:var(--clr-muted);">
+                  🎬 Upload Short Clip (max 5 MB)
+                </label>
+                <input id="exp-video-input" type="file" accept="video/*" style="display:none">
+                <div id="exp-video-preview-wrap" style="display:none;margin-top:0.75rem;">
+                  <div id="exp-video-preview" style="width:100%;max-width:320px;aspect-ratio:16/9;background:#111;border-radius:6px;overflow:hidden;position:relative;"></div>
+                  <button class="save-btn save-btn--secondary" id="remove-exp-video-btn" style="font-size:0.75rem;margin-top:0.5rem;">✕ Remove Video</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="save-btn" id="save-exp-entry">Save Entry</button>
+              <button class="save-btn save-btn--secondary" id="cancel-exp-entry">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ TAB: PROJECTS ════════════════════════════════════════════ -->
+        <div class="tab-panel" id="tab-projects">
+          <h1 class="panel-title">Projects</h1>
+          <p class="panel-desc">Initiatives, talks, and featured work.</p>
+
+          <div class="form-section">
+            <p class="form-section__title">Existing Projects</p>
+            <div id="proj-list"></div>
+          </div>
+
+          <div class="form-section" id="proj-form">
+            <p class="form-section__title" id="proj-form-title">Add New Project</p>
+            <div class="form-row form-row--2">
+              <div class="field">
+                <label class="field-label" for="proj-title">Title *</label>
+                <input class="admin-input" id="proj-title" type="text" placeholder="Project name">
+              </div>
+              <div class="field">
+                <label class="field-label" for="proj-category">Category</label>
+                <input class="admin-input" id="proj-category" type="text" placeholder="Founder, Speaker, Participant…">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="proj-desc">Description</label>
+                <textarea class="admin-textarea" id="proj-desc" rows="3" placeholder="Describe this initiative…"></textarea>
+              </div>
+            </div>
+            <div class="form-row form-row--2">
+              <div class="field">
+                <label class="field-label" for="proj-accent">Card Accent Color</label>
+                <select class="admin-select" id="proj-accent">
+                  <option value="teal">Teal</option>
+                  <option value="terracotta">Terracotta</option>
+                  <option value="gold">Gold</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="proj-link">Link (optional)</label>
+                <input class="admin-input" id="proj-link" type="url" placeholder="https://…">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="save-btn" id="save-proj-entry">Save Project</button>
+              <button class="save-btn save-btn--secondary" id="cancel-proj-entry">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ TAB: CONTACT ══════════════════════════════════════════════ -->
+        <div class="tab-panel" id="tab-contact">
+          <h1 class="panel-title">Contact</h1>
+          <p class="panel-desc">Email, LinkedIn, and footer details.</p>
+
+          <div class="form-section">
+            <p class="form-section__title">Contact Info</p>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="c-email">Email Address</label>
+                <input class="admin-input" id="c-email" type="email" placeholder="you@example.com">
+              </div>
+            </div>
+            <div class="form-row form-row--2">
+              <div class="field">
+                <label class="field-label" for="c-linkedinHref">LinkedIn URL</label>
+                <input class="admin-input" id="c-linkedinHref" type="url" placeholder="https://linkedin.com/in/…">
+              </div>
+              <div class="field">
+                <label class="field-label" for="c-linkedinLabel">LinkedIn Label</label>
+                <input class="admin-input" id="c-linkedinLabel" type="text" placeholder="LinkedIn">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="c-tagline">Contact Section Tagline</label>
+                <textarea class="admin-textarea" id="c-tagline" rows="2"></textarea>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="c-location">Location</label>
+                <input class="admin-input" id="c-location" type="text" placeholder="Casablanca, Morocco">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <p class="form-section__title">Footer</p>
+            <div class="form-row form-row--2">
+              <div class="field">
+                <label class="field-label" for="c-footerCredit">Footer Credit Text</label>
+                <input class="admin-input" id="c-footerCredit" type="text" placeholder="Designed with care.">
+              </div>
+              <div class="field">
+                <label class="field-label" for="c-footerYear">Footer Year</label>
+                <input class="admin-input" id="c-footerYear" type="number" placeholder="2025">
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="save-btn" id="save-contact">Save Contact</button>
+          </div>
+        </div>
+
+        <!-- ══ TAB: SETTINGS ════════════════════════════════════════════ -->
+        <div class="tab-panel" id="tab-settings">
+          <h1 class="panel-title">Settings</h1>
+          <p class="panel-desc">Admin password and data management.</p>
+
+          <div class="form-section">
+            <p class="form-section__title">Change Password</p>
+            <div class="info-box">
+              After changing the password, click <strong>Export config.js</strong> above to make it permanent. Otherwise it resets when localStorage is cleared.
+            </div>
+            <div class="form-row form-row--2">
+              <div class="field">
+                <label class="field-label" for="s-newPassword">New Password</label>
+                <input class="admin-input" id="s-newPassword" type="password" placeholder="New password">
+              </div>
+              <div class="field">
+                <label class="field-label" for="s-confirmPassword">Confirm Password</label>
+                <input class="admin-input" id="s-confirmPassword" type="password" placeholder="Confirm password">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="save-btn" id="save-password">Update Password</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <p class="form-section__title">Data Management</p>
+            <div class="warn-box">
+              <strong>Reset</strong> discards all unsaved changes in this browser and reloads the original <code>config.js</code> file. This cannot be undone.
+            </div>
+            <button class="save-btn save-btn--danger" id="reset-config">Reset to Original config.js</button>
+          </div>
+
+          <div class="form-section">
+            <p class="form-section__title">How It Works</p>
+            <ul style="color:var(--clr-ink-lt);line-height:2;font-size:0.85rem;padding-left:1.25rem;list-style:disc;">
+              <li>Changes auto-save to your <strong>browser's localStorage</strong> when you click Save.</li>
+              <li>The website reads localStorage first, so changes are visible immediately.</li>
+              <li>To make changes permanent, click <strong>Export config.js</strong> and replace the file in your project folder.</li>
+              <li>The <strong>default password</strong> is <code>admin123</code> — change it in the Settings tab.</li>
+            </ul>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
